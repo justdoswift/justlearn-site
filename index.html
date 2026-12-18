@@ -3,752 +3,1186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>JustLearn · 按住说话，听老师讲</title>
-<meta name="description" content="JustLearn 是一个给孩子用的 AI 私人教师。按住说话，松开，听老师讲。没有课程表，也没有进度条。">
+<title>JustLearn · 拨一下，和老师一直聊</title>
+<meta name="description" content="JustLearn 是一个给孩子用的 AI 私人教师。拨通电话，老师一直说，孩子随时插话，挂断就结束。没有课程表，也没有进度条。">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F3F1EB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171815" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232F6B57'/%3E%3Crect x='27' y='14' width='10' height='21' rx='5' fill='%23F3F1EB'/%3E%3Cpath d='M21 31a11 11 0 0 0 22 0' fill='none' stroke='%23F3F1EB' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M32 42v7' stroke='%23F3F1EB' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:title" content="JustLearn · 拨一下，和老师一直聊">
+<meta property="og:description" content="给孩子用的 AI 私人教师。拨通电话，老师一直说，孩子随时插话，挂断就结束。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232F6B57'/%3E%3Cpath d='M32 11l4.8 16.2L53 32l-16.2 4.8L32 53l-4.8-16.2L11 32l16.2-4.8z' fill='%23F3F1EB'/%3E%3C/svg%3E">
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/ScrollTrigger.min.js" defer></script>
 <style>
   :root {
+    color-scheme: light dark;
     --paper: #F3F1EB;
+    --surface: #FDFBF6;
+    --surface-2: #ECE8DD;
     --ink: #171815;
-    --body: #55564F;
-    --muted: #6A6B64;
+    --ink-2: #3A3B35;
+    --ink-3: #5B5C53;
+    --line: #E2DDD0;
     --jade: #2F6B57;
-    --jade-soft: #93CDB8;
-    --rule: rgba(23, 24, 21, 0.10);
-    --face: #FBFAF6;
-    --dark: #171815;
-    --dark-ink: #EFEDE6;
-    --dark-body: #B4B5AC;
-    --serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "Noto Serif CJK SC", Georgia, serif;
-    --sans: "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+    --jade-soft: #E7EDE7;
+    --jade-top: #387762;
+    --jade-bottom: #2B6451;
+    --on-jade: #FBF9F3;
+    --danger: #C63B31;
+    --danger-ink: #AE2F26;
+    --shadow: 23, 24, 21;
+    --halo: 47, 107, 87;
+    --font-display: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
   }
-
   @media (prefers-color-scheme: dark) {
     :root {
       --paper: #171815;
-      --ink: #EFEDE6;
-      --body: #C9C7BF;
-      --muted: #9E9F97;
+      --surface: #22241E;
+      --surface-2: #1B1D18;
+      --ink: #F2EFE6;
+      --ink-2: #D8D4C9;
+      --ink-3: #B4B0A4;
+      --line: #2C2E27;
       --jade: #93CDB8;
-      --jade-soft: #2F6B57;
-      --rule: rgba(255, 255, 255, 0.12);
-      --face: #202120;
-      --dark: #0E0F0D;
-      --dark-ink: #EFEDE6;
-      --dark-body: #A9AAA2;
+      --jade-soft: #1F2A25;
+      --jade-top: #A6DAC7;
+      --jade-bottom: #86C0AB;
+      --on-jade: #12211B;
+      --danger: #C6423A;
+      --danger-ink: #FF9592;
+      --shadow: 0, 0, 0;
+      --halo: 147, 205, 184;
     }
   }
-
-  * { box-sizing: border-box; }
-
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
+    min-height: 100svh;
     background: var(--paper);
     color: var(--ink);
-    font-family: var(--sans);
+    font-family: var(--font-ui);
     font-size: 16px;
     line-height: 1.75;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    -moz-osx-font-smoothing: grayscale;
+    text-autospace: normal;
+    text-spacing-trim: trim-start;
+    line-break: strict;
+    overflow-x: hidden;
   }
+  img, svg { display: block; }
+  button { font: inherit; color: inherit; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--jade); outline-offset: 3px; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .skip {
+    position: fixed; z-index: 80; top: 12px; left: 12px;
+    padding: 8px 16px; border-radius: 999px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+    font-size: 13px; text-decoration: none;
+    transform: translateY(-160%);
+  }
+  .skip:focus { transform: none; }
 
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
-
-  /* 顶部：品牌、三个锚点、一个申请入口。 */
-  .nav {
-    max-width: 1180px;
+  /* 顶栏 */
+  .site-header {
+    height: 64px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 22px 32px;
+    padding: 0 24px;
     display: flex;
     align-items: center;
-    gap: 28px;
+    justify-content: space-between;
+    gap: 16px;
   }
-
   .brand {
-    font-size: 14px;
-    letter-spacing: 0.02em;
-    color: var(--ink);
-    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--ink); text-decoration: none;
+    font-size: 15px; font-weight: 500; letter-spacing: .01em;
   }
-
-  .brand .spark { color: var(--jade); margin-right: 6px; }
-
-  .nav-links { display: flex; gap: 26px; margin-left: auto; }
-
-  .nav-links a {
-    font-size: 14px;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 160ms ease;
+  .brand-mark { color: var(--jade); font-size: 14px; line-height: 1; }
+  .site-nav { display: flex; align-items: center; gap: 28px; }
+  .site-nav a {
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--ink-3); text-decoration: none; font-size: 13px;
+    transition: color .18s var(--ease-out);
   }
+  .site-nav a:hover { color: var(--ink); }
 
-  .nav-links a:hover { color: var(--ink); }
-
-  .nav-cta {
-    padding: 8px 18px;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    font-size: 13px;
-    color: var(--ink);
-    text-decoration: none;
-    transition: border-color 160ms ease, color 160ms ease;
-  }
-
-  .nav-cta:hover { border-color: var(--jade); color: var(--jade); }
-
-  /* 首屏：左边一段话，右边一张正在上课的卡片。 */
+  /* 首屏 */
   .hero {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 56px 32px 110px;
-    display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    gap: 72px;
-    align-items: center;
+    position: relative;
+    min-height: calc(100svh - 64px);
+    display: flex; flex-direction: column;
   }
-
-  .eyebrow {
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: radial-gradient(58% 52% at 50% 60%, rgba(var(--halo), .11), rgba(var(--halo), 0) 72%);
+    opacity: 0;
+    transition: opacity .5s var(--ease-out);
+    pointer-events: none;
+  }
+  body.is-calling .hero::before { opacity: 1; }
+  .hero-head, .stage { position: relative; }
+  .hero-head {
+    text-align: center;
+    padding: clamp(4px, 1.8vh, 18px) 24px 0;
+  }
+  .hero h1 {
     margin: 0;
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-  }
-
-  h1 {
-    margin: 18px 0 26px;
-    font-family: var(--serif);
+    font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(38px, 5.2vw, 66px);
-    line-height: 1.16;
-    letter-spacing: -0.01em;
+    font-size: clamp(36px, 4.6vw, 66px);
+    line-height: 1.14;
+    letter-spacing: .01em;
     color: var(--ink);
   }
-
-  .lede {
+  .hero h1 .line { display: block; overflow: hidden; padding-bottom: .08em; white-space: nowrap; }
+  .hero h1 .seg { display: inline-block; }
+  .hero-sub {
+    margin: clamp(8px, 1.5vh, 14px) 0 0;
+    font-size: clamp(14px, 1.15vw, 16px);
+    color: var(--ink-3);
+    letter-spacing: .02em;
+  }
+  .nw { white-space: nowrap; }
+  .stage {
+    flex: 1;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(4px, 1.2vh, 12px) 20px clamp(40px, 5vh, 48px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: clamp(8px, 1.5vh, 14px);
+    min-height: 640px;
+    position: relative;
+  }
+  .say {
+    min-height: clamp(100px, 13vh, 118px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; text-align: center;
+    width: 100%;
+  }
+  .say-idle, .say-call {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+    width: 100%;
+  }
+  .hello {
     margin: 0;
-    max-width: 30em;
-    font-size: 17px;
-    line-height: 1.9;
-    color: var(--body);
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1.3;
+    color: var(--ink);
   }
-
-  .hero-actions {
-    margin-top: 36px;
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    flex-wrap: wrap;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 13px 26px;
-    border-radius: 999px;
-    background: var(--jade);
-    color: var(--paper);
-    font-size: 15px;
-    text-decoration: none;
-    transition: transform 160ms ease, box-shadow 160ms ease;
-  }
-
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(23, 24, 21, 0.18); }
-  .btn:active { transform: scale(0.98); }
-
-  .quiet-link {
-    font-size: 14px;
-    color: var(--muted);
-    text-decoration: none;
-    border-bottom: 1px solid var(--rule);
-    padding-bottom: 2px;
-  }
-
-  .quiet-link:hover { color: var(--ink); border-color: var(--ink); }
-
-  .meta {
-    margin: 40px 0 0;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-  }
-
-  /* 卡片：一节课正在进行的样子。点一下重放。 */
-  .card {
+  .hint { margin: 0; font-size: 15px; color: var(--ink-3); }
+  .ask {
     margin: 0;
-    padding: 26px 30px 18px;
-    border-radius: 18px;
-    background: var(--face);
-    box-shadow: 0 26px 64px rgba(23, 24, 21, 0.10), 0 0 0 1px var(--rule);
-    cursor: pointer;
-    transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 240ms ease;
-    text-align: left;
-  }
-
-  .card:hover { transform: translateY(-2px); box-shadow: 0 32px 72px rgba(23, 24, 21, 0.14), 0 0 0 1px var(--rule); }
-  .card:focus-visible { outline: 2px solid var(--jade); outline-offset: 4px; }
-
-  .card-top {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 22px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .card-tag {
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: rgba(47, 107, 87, 0.10);
-    color: var(--jade);
-    letter-spacing: 0.04em;
-  }
-
-  .card-ask {
-    margin: 0 0 18px;
-    padding-left: 14px;
+    padding-left: 12px;
     border-left: 2px solid var(--jade);
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-3);
+    text-align: left;
+    max-width: min(30em, 100%);
   }
-
-  .card-say {
+  .speech {
     margin: 0;
-    min-height: 3.7em;
-    font-family: var(--serif);
-    font-size: clamp(18px, 1.9vw, 22px);
-    line-height: 1.85;
+    font-family: var(--font-display);
+    font-size: clamp(19px, 1.75vw, 25px);
+    line-height: 1.55;
     color: var(--ink);
+    max-width: min(24em, 100%);
+    text-align: center;
+    text-wrap: balance;
   }
-
   .caret {
     display: inline-block;
-    width: 2px;
-    height: 1em;
+    width: 2px; height: .92em;
     margin-left: 2px;
-    vertical-align: -0.12em;
+    vertical-align: -.08em;
     background: var(--jade);
     animation: blink 1s steps(2, start) infinite;
   }
-
   @keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
 
-  .card-quote {
-    margin: 16px 0 0;
-    padding-left: 14px;
-    border-left: 2px solid var(--rule);
-    font-size: 15px;
-    line-height: 1.7;
-    color: var(--body);
+  .teacher {
+    position: relative;
+    height: clamp(240px, 39vh, 360px);
+    aspect-ratio: 617 / 1024;
+    flex: none;
   }
-
-  .card-foot {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 26px;
-    padding-top: 16px;
-    border-top: 1px solid var(--rule);
-    font-size: 12px;
-    color: var(--muted);
+  .teacher .clay {
+    position: relative; z-index: 1;
+    height: 100%; width: auto;
+    filter: drop-shadow(0 18px 22px rgba(var(--shadow), .10));
   }
-
-  .wave { display: inline-flex; align-items: center; gap: 3px; height: 18px; }
-
-  .wave i {
-    display: block;
-    width: 2px;
-    height: 5px;
-    border-radius: 2px;
-    background: var(--jade);
-    transition: height 120ms ease;
-  }
-
-  .card-rate { margin-left: auto; }
-
-  /* 深色的一块：整个应用只有一个按钮，所以这一屏只讲那一个动作。 */
-  .how {
-    background: var(--dark);
-    color: var(--dark-ink);
-    padding: 96px 0 104px;
-  }
-
-  .how .eyebrow { color: var(--dark-body); }
-
-  .how h2 {
-    margin: 16px 0 20px;
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: clamp(32px, 4.4vw, 52px);
-    line-height: 1.2;
-    color: var(--dark-ink);
-  }
-
-  .how .lede { color: var(--dark-body); }
-
-  .steps {
-    list-style: none;
-    margin: 64px 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 44px;
-  }
-
-  .steps .num,
-  .rules .num {
-    display: block;
-    font-size: 12px;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .steps .num { color: rgba(255, 255, 255, 0.58); }
-
-  .steps h3 {
-    margin: 14px 0 10px;
-    font-family: var(--sans);
-    font-weight: 400;
-    font-size: 21px;
-    color: var(--dark-ink);
-  }
-
-  .steps p {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.85;
-    color: var(--dark-body);
-  }
-
-  /* 怎么教：左边一句立场，右边两条做法。 */
-  .teach {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 104px 32px;
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 80px;
-    align-items: start;
-  }
-
-  .teach h2 {
-    margin: 16px 0 22px;
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: clamp(28px, 3.4vw, 40px);
-    line-height: 1.3;
-    color: var(--ink);
-  }
-
-  .teach-copy p:last-child {
-    margin: 0;
-    font-size: 16px;
-    line-height: 1.9;
-    color: var(--body);
-  }
-
-  .rules {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--rule);
-  }
-
-  .rules li {
-    display: flex;
-    gap: 28px;
-    padding: 30px 0 34px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .rules li .num { flex: none; padding-top: 6px; }
-
-  .rules h3 {
-    margin: 0 0 10px;
-    font-family: var(--sans);
-    font-weight: 400;
-    font-size: 20px;
-    color: var(--ink);
-  }
-
-  .rules p {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.9;
-    color: var(--body);
-  }
-
-  .rules blockquote {
-    margin: 16px 0 0;
-    padding-left: 14px;
-    border-left: 2px solid var(--jade-soft);
-    font-family: var(--serif);
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--ink);
-  }
-
-  /* 能力：两列排开。 */
-  .next {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 0 32px 24px;
-  }
-
-  .next h2 {
-    margin: 16px 0 20px;
-    font-family: var(--serif);
-    font-weight: 400;
-    font-size: clamp(28px, 3.4vw, 40px);
-    line-height: 1.3;
-    color: var(--ink);
-  }
-
-  .next-list {
-    list-style: none;
-    margin: 44px 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 56px;
-  }
-
-  .next-list li { display: flex; gap: 16px; }
-
-  .next-list .num { flex: none; padding-top: 3px; }
-
-  .next-list h3 {
-    margin: 0 0 6px;
-    font-family: var(--sans);
-    font-weight: 400;
-    font-size: 17px;
-    color: var(--ink);
-  }
-
-  .next-list p {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.85;
-    color: var(--body);
-  }
-
-  /* 下载。 */
-  .get { padding: 80px 0 40px; }
-
-  .get .eyebrow { margin-bottom: 22px; }
-
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-
-  .btn-quiet {
-    background: none;
-    color: var(--jade);
-    box-shadow: inset 0 0 0 1px var(--jade);
-  }
-
-  .btn-quiet:hover {
-    background: var(--jade);
-    color: var(--paper);
-    box-shadow: inset 0 0 0 1px var(--jade);
-  }
-
-  .note {
-    margin: 18px 0 0;
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  footer {
-    padding: 64px 0 56px;
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .sr-only {
+  .halo {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+    left: 50%; top: 46%;
+    width: min(440px, 96vw); aspect-ratio: 1;
+    transform: translate(-50%, -50%) scale(1);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--halo), .17) 0%, rgba(var(--halo), 0) 68%);
+    transition: transform .28s var(--ease-out), opacity .28s var(--ease-out);
+    pointer-events: none;
+  }
+  .stage[data-state="calling"] .halo { transform: translate(-50%, -50%) scale(1.09); }
+  .stage[data-state="calling"][data-speaking="teacher"] .halo {
+    animation: breathe 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    from { transform: translate(-50%, -50%) scale(1.06); }
+    to { transform: translate(-50%, -50%) scale(1.14); }
+  }
+
+  .controls { display: flex; align-items: center; justify-content: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .teacher { animation: rise .62s var(--ease-out) both; }
+    .hero h1 .seg { animation: riseLine .62s var(--ease-out) both; }
+    .hero h1 .seg:nth-child(2) { animation-delay: .07s; }
+    .hero-sub { animation: fadeUp .5s var(--ease-out) .18s both; }
+    .controls { animation: fadeUp .5s var(--ease-out) .26s both; }
+    .demo-note { animation: fadeIn .4s var(--ease-out) .34s both; }
+  }
+  @keyframes riseLine { from { transform: translateY(106%); } to { transform: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* 拨号键 */
+  .dial {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    height: 58px; padding: 0 34px;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 999px;
+    background: linear-gradient(var(--jade-top), var(--jade-bottom));
+    color: var(--on-jade);
+    font-size: 17px; font-weight: 500; letter-spacing: .02em;
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(var(--halo), .26), 0 2px 4px rgba(var(--shadow), .08);
+    transition: transform .18s var(--ease-out), box-shadow .18s var(--ease-out), filter .18s var(--ease-out);
+  }
+  .dial:hover { filter: brightness(1.03); box-shadow: 0 14px 26px rgba(var(--halo), .30), 0 2px 4px rgba(var(--shadow), .08); }
+  .dial:active { transform: scale(.96); }
+  .dial svg { width: 16px; height: 16px; }
+
+  /* 通话坞 */
+  .dock {
+    display: flex; align-items: center; gap: 8px;
+    width: min(420px, calc(100vw - 40px));
+    height: 56px;
+    padding: 0 10px 0 20px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--surface);
+    box-shadow: 0 10px 24px rgba(var(--shadow), .08), 0 1px 2px rgba(var(--shadow), .04);
+  }
+  .wave { display: inline-flex; align-items: center; gap: 3px; height: 18px; flex: none; }
+  .wave i {
+    display: block; width: 3px; height: 5px;
+    border-radius: 2px; background: var(--jade);
+    transform-origin: center;
+  }
+  .is-speaking .wave i { animation: bar .9s ease-in-out infinite; }
+  .is-speaking .wave i:nth-child(2) { animation-delay: .12s; }
+  .is-speaking .wave i:nth-child(3) { animation-delay: .24s; }
+  .is-speaking .wave i:nth-child(4) { animation-delay: .36s; }
+  .is-speaking .wave i:nth-child(5) { animation-delay: .48s; }
+  @keyframes bar { 0%, 100% { height: 5px; } 50% { height: 16px; } }
+  .dock-status {
+    flex: 1; min-width: 0;
+    display: flex; align-items: baseline; justify-content: center; gap: 8px;
+    font-size: 13px; color: var(--ink-3);
     white-space: nowrap;
-    border: 0;
+  }
+  .dock-clock { font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .icon-btn {
+    flex: none;
+    width: 40px; height: 40px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform .16s var(--ease-out), background .16s var(--ease-out);
+  }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn svg { width: 14px; height: 14px; }
+  #pauseBtn .ico-play { display: none; }
+  #pauseBtn[aria-pressed="true"] .ico-pause { display: none; }
+  #pauseBtn[aria-pressed="true"] .ico-play { display: block; }
+  .icon-btn.hangup {
+    border-color: transparent;
+    background: var(--danger);
+    color: #fff;
+    box-shadow: 0 6px 12px rgba(198, 59, 49, .26);
+  }
+  .icon-btn.hangup:hover { filter: brightness(1.05); }
+  .dock-static { pointer-events: none; }
+  .dock-static .icon-btn { cursor: default; }
+
+  /* 插话 */
+  .chips {
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 8px;
+    min-height: 34px;
+    visibility: hidden;
+  }
+  .stage[data-state="calling"] .chips { visibility: visible; }
+  .chips-label { font-size: 12px; color: var(--ink-3); margin-right: 4px; }
+  .chip {
+    height: 40px; padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform .16s var(--ease-out), background .16s var(--ease-out), color .16s var(--ease-out);
+  }
+  .chip:hover { background: var(--surface-2); color: var(--ink); }
+  .chip:active { transform: scale(.95); }
+  .demo-note {
+    position: absolute; right: 24px; bottom: clamp(10px, 2vh, 18px);
+    margin: 0; text-align: right;
+    font-size: 12px; color: var(--ink-3); letter-spacing: .02em;
+  }
+
+  /* 小结卡（首屏与挂断以后共用） */
+  .recap {
+    width: min(460px, 100%);
+    padding: 24px;
+    text-align: left;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--surface);
+    box-shadow: 0 20px 44px -18px rgba(var(--shadow), .22), 0 2px 6px rgba(var(--shadow), .05);
+  }
+  .recap-kicker { margin: 0; font-size: 12px; letter-spacing: .04em; color: var(--ink-3); }
+  .recap-line { margin: 10px 0 0; font-size: 15px; line-height: 1.7; color: var(--ink); text-wrap: pretty; }
+  .recap-quote {
+    margin: 8px 0 0;
+    padding: 2px 0 2px 14px;
+    border-left: 2px solid var(--jade);
+    font-size: 19px; line-height: 1.6; color: var(--ink);
+  }
+  .recap .recap-kicker + .recap-line { margin-top: 8px; }
+  .recap-line + .recap-kicker { margin-top: 16px; }
+  .save-btn {
+    margin-top: 18px;
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 40px; padding: 0 16px;
+    border: 0; border-radius: 999px;
+    background: var(--jade-soft); color: var(--jade);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: transform .16s var(--ease-out), background .16s var(--ease-out);
+  }
+  .save-btn:hover { background: var(--surface-2); }
+  .save-btn:active { transform: scale(.96); }
+  .save-btn svg { width: 14px; height: 14px; }
+  .save-btn[aria-pressed="true"] { cursor: default; }
+  .save-btn[aria-pressed="true"]:hover { background: var(--jade-soft); }
+  .save-btn[aria-pressed="true"]:active { transform: none; }
+  .save-btn[aria-pressed="true"] .ico-bookmark path { fill: currentColor; }
+  .save-btn.saved { cursor: default; }
+  .save-btn.saved:hover { background: var(--jade-soft); }
+  .save-btn.saved:active { transform: none; }
+  .save-btn.saved .ico-bookmark path { fill: currentColor; }
+  .recap-wrap { display: flex; justify-content: center; width: 100%; }
+
+
+  /* 宣言 */
+  .manifesto {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(88px, 11vw, 168px) 24px clamp(64px, 8vw, 112px);
+  }
+  .manifesto-big {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(36px, 6.4vw, 90px);
+    line-height: 1.22;
+    color: var(--ink);
+    letter-spacing: .01em;
+  }
+  .manifesto-big .line { display: block; overflow: hidden; padding-bottom: .08em; }
+  .manifesto-big .line > span { display: inline-block; }
+  .manifesto-sub {
+    margin: clamp(22px, 3vw, 36px) 0 0;
+    max-width: 30em;
+    font-size: clamp(15px, 1.3vw, 17px);
+    color: var(--ink-3);
+    text-wrap: pretty;
+  }
+
+  /* 怎么聊：固定舞台 */
+  .how { padding-top: clamp(48px, 6vw, 88px); }
+  .section-head { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .section-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(32px, 4.3vw, 56px);
+    line-height: 1.22;
+    color: var(--ink);
+  }
+  .section-head p {
+    margin: 16px 0 0;
+    max-width: 32em;
+    font-size: clamp(15px, 1.25vw, 17px);
+    color: var(--ink-3);
+    text-wrap: pretty;
+    max-width: 27em;
+  }
+  .board-stage {
+    height: 100svh;
+    min-height: 640px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    gap: clamp(16px, 2.6vh, 26px);
+    padding: clamp(88px, 13vh, 128px) 20px 24px;
+  }
+  .scene {
+    position: relative;
+    width: min(900px, 100%);
+    display: flex; align-items: flex-start; justify-content: center;
+  }
+  .board {
+    width: min(680px, 100%);
+    padding: clamp(22px, 3vw, 38px) clamp(20px, 3.2vw, 40px);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--surface);
+    box-shadow: 0 26px 50px -26px rgba(var(--shadow), .20), 0 2px 6px rgba(var(--shadow), .04);
+    position: relative; z-index: 1;
+  }
+  .teacher-mini {
+    position: relative; z-index: 2; flex: none;
+    align-self: flex-end;
+    width: clamp(140px, 14.5vw, 190px);
+    aspect-ratio: 617 / 1024;
+    margin-left: clamp(-52px, -3vw, -28px);
+  }
+  .teacher-mini .clay {
+    position: relative; z-index: 1;
+    width: 100%; height: auto;
+    filter: drop-shadow(0 12px 16px rgba(var(--shadow), .10));
+  }
+  .teacher-mini .halo {
+    width: 250%;
+    top: 48%;
+    background: radial-gradient(circle, rgba(var(--halo), .17) 0%, rgba(var(--halo), 0) 66%);
+  }
+  .teacher-mini.is-speaking .halo { animation: miniBreathe 2.4s ease-in-out infinite alternate; }
+  @keyframes miniBreathe {
+    from { transform: translate(-50%, -50%) scale(1.02); }
+    to { transform: translate(-50%, -50%) scale(1.12); }
+  }
+  .dock-static {
+    width: min(360px, calc(100vw - 40px));
+    padding: 0 20px;
+    justify-content: center;
+    gap: 12px;
+  }
+  .dock-static .dock-status { flex: none; }
+  .board-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: clamp(14px, 2vh, 20px);
+    font-size: 12px; letter-spacing: .04em; color: var(--ink-3);
+  }
+  .board-live { display: inline-flex; align-items: center; gap: 8px; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--jade); }
+  .beats {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-direction: column;
+  }
+  .beats li { margin: 0; overflow: hidden; flex: none; }
+  .beats li + li { margin-top: clamp(9px, 1.5vh, 16px); }
+  .beat-q {
+    padding-left: 14px;
+    border-left: 2px solid var(--jade);
+    font-size: clamp(14px, 1.15vw, 16px);
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+  .beat-a {
+    font-family: var(--font-display);
+    font-size: clamp(18px, 2.05vw, 26px);
+    line-height: 1.52;
+    color: var(--ink);
+  }
+
+  /* 挂断以后 */
+  .after {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: clamp(80px, 10vw, 144px) 24px;
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  .after h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(32px, 4.1vw, 54px);
+    line-height: 1.22;
+    color: var(--ink);
+  }
+  .after-lead {
+    margin: 18px 0 0;
+    max-width: 26em;
+    font-size: clamp(15px, 1.25vw, 17px);
+    color: var(--ink-3);
+    text-wrap: pretty;
+  }
+  .facts { margin: clamp(24px, 3vw, 36px) 0 0; border-top: 1px solid var(--line); }
+  .facts > div {
+    display: grid; grid-template-columns: 68px 1fr; gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .facts dt { font-size: 13px; color: var(--jade); letter-spacing: .04em; }
+  .facts dd { margin: 0; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+  .papers { width: min(440px, 100%); margin: 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .papers .recap { width: min(440px, 100%); transform-origin: 30% 100%; }
+  .week {
+    align-self: flex-end;
+    width: min(340px, 100%);
+    margin-top: -8px;
+    padding: 18px 22px;
+    border-radius: 20px;
+    background: var(--surface-2);
+  }
+  .week-kicker { margin: 0; font-size: 12px; letter-spacing: .04em; color: var(--ink-3); }
+  .week-line { margin: 8px 0 0; font-size: 15px; color: var(--ink); }
+  .week-quote { margin: 6px 0 0; font-size: 15px; color: var(--ink-2); }
+  .week-meta { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+
+  /* 下载 */
+  .get {
+    position: relative;
+    padding: clamp(96px, 12vw, 176px) 24px clamp(84px, 10vw, 136px);
+    text-align: center;
+    overflow: hidden;
+  }
+  .get::before {
+    content: "";
+    position: absolute; left: 50%; top: 54%;
+    width: min(720px, 120vw); aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(var(--halo), .13) 0%, rgba(var(--halo), 0) 64%);
+    pointer-events: none;
+  }
+  .get > * { position: relative; }
+  .get h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 68px);
+    line-height: 1.16;
+    color: var(--ink);
+  }
+  .get-lead { margin: 16px auto 0; max-width: 30em; font-size: 16px; color: var(--ink-3); text-wrap: pretty; }
+  .get-actions {
+    margin-top: clamp(28px, 4vh, 40px);
+    display: flex; justify-content: center; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    height: 56px; padding: 0 30px;
+    border-radius: 999px;
+    font-size: 16px; font-weight: 500; letter-spacing: .02em;
+    text-decoration: none;
+    transition: transform .18s var(--ease-out), box-shadow .18s var(--ease-out), background .18s var(--ease-out), filter .18s var(--ease-out);
+  }
+  .pill:active { transform: scale(.96); }
+  .pill-jade {
+    color: var(--on-jade);
+    background: linear-gradient(var(--jade-top), var(--jade-bottom));
+    border: 1px solid rgba(255, 255, 255, .2);
+    box-shadow: 0 10px 22px rgba(var(--halo), .26), 0 2px 4px rgba(var(--shadow), .08);
+  }
+  .pill-jade:hover { filter: brightness(1.03); }
+  .pill-ghost { color: var(--ink); border: 1px solid var(--line); }
+  .pill-ghost:hover { background: var(--surface-2); }
+  .get-note { margin: 18px 0 0; font-size: 12.5px; color: var(--ink-3); }
+
+  /* 页脚 */
+  .site-footer { border-top: 1px solid var(--line); }
+  .foot-inner {
+    max-width: 1120px; margin: 0 auto;
+    padding: 26px 24px 34px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    font-size: 12.5px; color: var(--ink-3);
   }
 
   @media (max-width: 900px) {
-    .wrap, .nav, .hero, .teach { padding-left: 24px; padding-right: 24px; }
-    .hero {
-      grid-template-columns: 1fr;
-      gap: 48px;
-      padding-top: 32px;
-      padding-bottom: 72px;
-    }
-    .nav-links { display: none; }
-    .teach { grid-template-columns: 1fr; gap: 40px; padding-top: 72px; padding-bottom: 72px; }
-    .steps { grid-template-columns: 1fr; gap: 36px; margin-top: 44px; }
-    .next { padding-left: 24px; padding-right: 24px; }
-    .next-list { grid-template-columns: 1fr; gap: 26px; margin-top: 32px; }
-    .how { padding: 72px 0 80px; }
-    .rules li { gap: 18px; }
-    footer { padding: 64px 0 44px; }
+    .site-nav { gap: 16px; }
+    .after { grid-template-columns: 1fr; }
+    .papers { align-items: center; }
+    .week { align-self: center; margin-top: 0; }
   }
-
+  @media (max-width: 560px) {
+    .site-header { height: 56px; padding: 0 18px; }
+    .site-nav { gap: 12px; }
+    .site-nav a { font-size: 12px; }
+    .hero { min-height: calc(100svh - 56px); }
+    .hero-head { padding-top: 8px; }
+    .stage { padding: 10px 16px 40px; gap: 10px; min-height: 540px; }
+    .say { min-height: 96px; }
+    .teacher { height: clamp(200px, 31vh, 280px); }
+    .dock { padding-left: 16px; }
+    .chips-label { display: none; }
+    .chip { height: 44px; padding: 0 16px; font-size: 14px; }
+    .icon-btn { width: 44px; height: 44px; }
+    .save-btn { height: 44px; }
+    .demo-note { left: 0; right: 0; text-align: center; bottom: 10px; }
+    .hero h1 .line { white-space: normal; }
+    .hero h1 .seg { display: block; }
+    .scene { flex-direction: column; align-items: center; }
+    .teacher-mini { position: absolute; top: -168px; right: 2px; width: 96px; margin-left: 0; }
+    .board-stage { padding-top: 178px; padding-bottom: 20px; gap: 14px; }
+    .board { width: 100%; }
+    .manifesto { padding-left: 18px; padding-right: 18px; }
+    .section-head { padding: 0 18px; }
+    .after { padding-left: 18px; padding-right: 18px; }
+    .board { border-radius: 22px; }
+    .board-stage { padding-left: 14px; padding-right: 14px; }
+    .foot-inner { padding: 22px 18px 28px; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .card, .btn, .nav-cta, .nav-links a { transition-duration: 1ms; }
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
     .caret { animation: none; }
-    .wave i { transition: none; }
   }
 </style>
 </head>
 <body>
-
-<header class="nav">
-  <a class="brand" href="#top"><span class="spark" aria-hidden="true">✦</span>JustLearn</a>
-  <nav class="nav-links">
-    <a href="#talk">对话</a>
-    <a href="#how">怎么用</a>
-    <a href="#teach">怎么教</a>
+<a class="skip" href="#main">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✦</span>JustLearn</a>
+  <nav class="site-nav" aria-label="页内导航">
+    <a href="#how">怎么聊</a>
+    <a href="#after">挂断以后</a>
+    <a href="#get">下载</a>
   </nav>
-  <a class="nav-cta" href="#get">申请内测</a>
 </header>
 
-<main id="top">
-  <section class="hero" id="talk">
-    <div class="hero-copy">
-      <p class="eyebrow">AI 私人教师 · 4–12 岁</p>
-      <h1>按住说话，<br>听老师讲。</h1>
-      <p class="lede">没有课程表，也没有进度条。打开就是一段对话：孩子说一句，老师回一句，讲给他听。</p>
-      <div class="hero-actions">
-        <a class="btn" href="#get">申请内测</a>
-        <a class="quiet-link" href="#how">看它怎么上课 ↓</a>
-      </div>
-      <p class="meta">4 岁 – 12 岁 · 儿童 · 中文</p>
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="hero-head">
+      <h1 id="hero-title"><span class="line"><span class="seg">拨一下，</span><span class="seg">和老师一直聊。</span></span></h1>
+      <p class="hero-sub">没有课程表，也没有进度条。打开就是一颗拨号键。</p>
     </div>
 
-    <figure class="card" id="card" tabindex="0" role="button" aria-label="示例对话，点一下重放">
-      <div class="card-top">
-        <span class="card-tag">示例对话</span>
-        <span>第 3 轮</span>
+    <div class="stage" id="stage" data-state="idle" data-speaking="">
+      <div class="say" id="say">
+        <div class="say-idle" id="sayIdle">
+          <p class="hello">你好呀。</p>
+          <p class="hint">按一下，跟我聊聊天。</p>
+        </div>
+        <div class="say-call" id="sayCall" hidden>
+          <p class="ask" id="ask">蚂蚁搬不动一粒米，它怎么办呀</p>
+          <p class="speech" id="speech"><span id="speechText"></span><span class="caret" id="caret" aria-hidden="true"></span></p>
+        </div>
       </div>
-      <p class="card-ask">蚂蚁搬不动一粒米，它怎么办呀</p>
-      <p class="card-say"><span id="spoken">它不会自己硬搬，会喊伙伴来。十几只一起抬，一粒米就跟着走了。</span><span class="caret" id="caret" aria-hidden="true"></span></p>
-      <p class="card-quote">「你觉得它们怎么喊的？」</p>
-      <div class="card-foot">
-        <span class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span id="cardState">老师正在说</span>
-        <span class="card-rate">1×</span>
-      </div>
-    </figure>
-  </section>
 
-  <section class="how" id="how">
-    <div class="wrap">
-      <p class="eyebrow">怎么用</p>
-      <h2>按住。说。松开。</h2>
-      <p class="lede">整个应用只有一个按钮。它在你说的时候才存在。</p>
-      <ol class="steps">
-        <li>
-          <span class="num">01</span>
-          <h3>按住</h3>
-          <p>麦克风只在按住的时候打开。松手就关，不用退出，也不会在你不注意的时候录。</p>
-        </li>
-        <li>
-          <span class="num">02</span>
-          <h3>说</h3>
-          <p>说一半卡住了也没关系。想到哪儿说到哪儿，老师会等你。</p>
-        </li>
-        <li>
-          <span class="num">03</span>
-          <h3>松开，听</h3>
-          <p>文字和声音一起出来，一句写完就开始读。不想听了，随时再按住。</p>
-        </li>
-      </ol>
+      <div class="teacher" id="teacher">
+        <span class="halo" aria-hidden="true"></span>
+        <img class="clay" src="teacher.webp" width="617" height="1024" alt="软陶老师抱着一本书，坐在纸面上" fetchpriority="high">
+      </div>
+
+      <div class="recap-wrap" id="recapWrap" hidden>
+        <article class="recap" aria-label="刚才的小结">
+          <p class="recap-kicker">刚才的小结</p>
+          <p class="recap-line">我们聊了：蚂蚁、它们怎么搬东西</p>
+          <p class="recap-kicker">你说过</p>
+          <blockquote class="recap-quote">「蚂蚁搬不动一粒米，它怎么办呀」</blockquote>
+          <p class="recap-line">下次可以从<span class="nw">「蚂蚁怎么喊伙伴」</span><span class="nw">接着聊</span>。</p>
+          <button class="save-btn" id="saveBtn" type="button" aria-pressed="false">
+            <svg class="ico-bookmark" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4.2L5.5 20V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span id="saveLabel">收进小记</span>
+          </button>
+        </article>
+      </div>
+
+      <div class="controls" id="controls">
+        <button class="dial" id="dial" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
+          <span id="dialLabel">开始通话</span>
+        </button>
+
+        <div class="dock" id="dock" hidden>
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="dock-status"><span id="heroStatus">老师在说…</span><span class="dock-clock" id="heroClock">0:00</span></span>
+          <button class="icon-btn" id="pauseBtn" type="button" aria-label="暂停" aria-pressed="false">
+            <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></svg>
+            <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn hangup" id="hangBtn" type="button" aria-label="挂断">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="rotate(135 12 12)" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="chips" id="chips">
+        <span class="chips-label">随时插一句</span>
+        <button class="chip" type="button" data-say="没听懂">没听懂</button>
+        <button class="chip" type="button" data-say="然后呢？">然后呢？</button>
+        <button class="chip" type="button" data-say="我懂了">我懂了</button>
+      </div>
+
+      <p class="demo-note">示例对话，不是实时 AI</p>
+      <p class="sr-only" id="live" aria-live="polite"></p>
     </div>
   </section>
 
-  <section class="teach" id="teach">
-    <div class="teach-copy">
-      <p class="eyebrow">怎么教</p>
-      <h2>像坐在旁边的人，<br>不像一台机器。</h2>
-      <p>它不抢话，也不假装听。答完，把话头交回给你。</p>
+  <section class="manifesto" aria-label="没有课程表，也没有进度条">
+    <p class="manifesto-big">
+      <span class="line"><span>没有课程表，</span></span>
+      <span class="line"><span>也没有进度条。</span></span>
+    </p>
+    <p class="manifesto-sub">想聊就拨通，不想聊就挂断。<span class="nw">没有每日目标</span>，也<span class="nw">没有连续天数</span>。</p>
+  </section>
+
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="section-head">
+      <h2 id="how-title">它不抢话，<br>也不假装听。</h2>
+      <p>一次两到四句，讲完就停，把话头交回给孩子。<span class="nw">听不懂</span>，就换一个<span class="nw">更小的例子</span>。</p>
     </div>
-    <ol class="rules">
-      <li>
-        <span class="num">01</span>
-        <div>
-          <h3>一次只讲一个点</h3>
-          <p>一次两到四句，讲完就停。不急着把一整课讲完，也不在你没听懂的时候往下走。</p>
-          <blockquote>「先看一张表，别的先不管。」</blockquote>
-        </div>
-      </li>
-      <li>
-        <span class="num">02</span>
-        <div>
-          <h3>听不懂，就换一个例子</h3>
-          <p>你说「没听懂」，它不会把原话再说一遍，而是换一个更小、更近的例子。</p>
-          <blockquote>「那我从一张纸开始讲。」</blockquote>
-        </div>
-      </li>
-    </ol>
-  </section>
 
-  <section class="next" id="next">
-    <p class="eyebrow">能力</p>
-    <h2>它能做的事。</h2>
-    <p class="lede">记住孩子问过什么，知道下一步讲什么，也让家长看得见。</p>
-    <ol class="next-list">
-      <li>
-        <span class="num">01</span>
-        <div>
-          <h3>随时学</h3>
-          <p>没有上课时间。孩子什么时候想开口，老师都在。</p>
+    <div class="board-stage" id="boardStage">
+      <div class="scene">
+        <div class="board" aria-label="示例通话记录">
+          <div class="board-head">
+            <span class="board-live"><span class="live-dot" aria-hidden="true"></span>通话中</span>
+            <span>示例通话</span>
+          </div>
+          <ol class="beats" id="beats">
+            <li class="beat-q">霸王龙是不是跑得很快？</li>
+            <li class="beat-a">跑起来不慢，但它更靠埋伏。<br>先躲着，等猎物走近了再冲出去。</li>
+            <li class="beat-q">那它为什么长那么大的牙？</li>
+            <li class="beat-a">牙大才咬得住啊。<br>咬住以后，就不用一直追了。</li>
+            <li class="beat-q">哦——</li>
+            <li class="beat-a">那你猜，它的牙有多长？</li>
+          </ol>
         </div>
-      </li>
-      <li>
-        <span class="num">02</span>
-        <div>
-          <h3>记得住</h3>
-          <p>问过什么、卡在哪儿，它都记着，下次从那儿接着讲。</p>
+        <div class="teacher-mini" id="teacherMini" aria-hidden="true">
+          <span class="halo"></span>
+          <img class="clay" src="teacher.webp" width="617" height="1024" alt="">
         </div>
-      </li>
-      <li>
-        <span class="num">03</span>
-        <div>
-          <h3>有路线</h3>
-          <p>一条跟着孩子走的线：他往哪儿走，线就往哪儿长。</p>
-        </div>
-      </li>
-      <li>
-        <span class="num">04</span>
-        <div>
-          <h3>看得见</h3>
-          <p>每一步都算数，像游戏里升级；也会测评，让他知道哪儿还没学会。</p>
-        </div>
-      </li>
-      <li>
-        <span class="num">05</span>
-        <div>
-          <h3>一个按钮</h3>
-          <p>不用点菜单，不用选课程，按住说话就行。</p>
-        </div>
-      </li>
-      <li>
-        <span class="num">06</span>
-        <div>
-          <h3>家长看得见</h3>
-          <p>孩子学到哪儿，家长看得到，也能自己排一条路线。</p>
-        </div>
-      </li>
-      <li>
-        <span class="num">07</span>
-        <div>
-          <h3>换着用</h3>
-          <p>不同的问题交给不同的模型，谁讲得清楚就用谁。</p>
-        </div>
-      </li>
-    </ol>
-  </section>
-
-  <section class="get" id="get">
-    <div class="wrap">
-      <p class="eyebrow">现在就能装</p>
-      <div class="actions">
-        <a class="btn" href="https://learn.shunji.online/android/latest.apk" rel="noopener">下载 Android 版</a>
-        <a class="btn btn-quiet" href="https://testflight.apple.com/join/uw1h8kUh" rel="noopener">加入 iOS 测试</a>
       </div>
-      <p class="note">iOS 走 TestFlight，先装 TestFlight 再点。</p>
+      <div class="dock dock-static" id="boardDock" aria-hidden="true">
+        <span class="wave"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="dock-status"><span id="boardStatus">老师在说…</span><span class="dock-clock" id="boardClock">4:12</span></span>
+      </div>
     </div>
+  </section>
+
+  <section class="after" id="after" aria-labelledby="after-title">
+    <div class="after-copy">
+      <h2 id="after-title">挂了电话，<br>今天聊的还在。</h2>
+      <p class="after-lead">每一通电话都会收成一张小结：聊了什么、<span class="nw">孩子说过的原话</span>、下次从哪儿接着聊。<span class="nw">收进小记</span>，<span class="nw">就留下来了</span>。</p>
+      <dl class="facts">
+        <div><dt>发现</dt><dd>聊到的新东西攒成发现，整理成孩子<span class="nw">看得懂的话</span>。</dd></div>
+        <div><dt>家长模式</dt><dd>这一周聊了几次、他说过哪句话，<span class="nw">家长看得到</span>。</dd></div>
+      </dl>
+    </div>
+    <div class="papers">
+      <article class="recap" aria-label="刚才的小结">
+        <p class="recap-kicker">刚才的小结</p>
+        <p class="recap-line">我们聊了：恐龙、霸王龙为什么那么大</p>
+        <p class="recap-kicker">你说过</p>
+        <blockquote class="recap-quote">「霸王龙是不是跑得很快？」</blockquote>
+        <p class="recap-line">下次可以从<span class="nw">「霸王龙为什么长这么大的牙」</span><span class="nw">接着聊</span>。</p>
+        <span class="save-btn saved" aria-label="已收进小记">
+          <svg class="ico-bookmark" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4.2L5.5 20V5a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          <span>已收进小记</span>
+        </span>
+      </article>
+      <aside class="week" aria-label="家长模式这一周">
+        <p class="week-kicker">家长模式 · 这一周</p>
+        <p class="week-line">这周和老师聊了 4 次</p>
+        <p class="week-quote">他说「彩虹是怎么出来的？」</p>
+        <p class="week-meta">一共 6 个发现</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="get" id="get" aria-labelledby="get-title">
+    <h2 id="get-title">装上，就能打一通。</h2>
+    <p class="get-lead">4 岁到 12 岁，中文。<br>iPhone、iPad、Android 都能用。</p>
+    <div class="get-actions">
+      <a class="pill pill-jade" href="https://learn.shunji.online/android/latest.apk" rel="noopener">下载 Android 版</a>
+      <a class="pill pill-ghost" href="https://testflight.apple.com/join/uw1h8kUh" rel="noopener">加入 iOS 测试</a>
+    </div>
+    <p class="get-note">iOS 走 TestFlight，先装 TestFlight 再点。</p>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>JustLearn · AI 私人教师</span>
+<footer class="site-footer">
+  <div class="foot-inner">
+    <span class="brand"><span class="brand-mark" aria-hidden="true">✦</span>JustLearn</span>
+    <span>AI 私人教师 · 4–12 岁 · 中文</span>
   </div>
 </footer>
 
-<p class="sr-only" id="announce" aria-live="polite"></p>
-
 <script>
 (function () {
-  var card = document.getElementById('card');
-  var spoken = document.getElementById('spoken');
+  'use strict';
+
+  var stage = document.getElementById('stage');
+  var say = document.getElementById('say');
+  var sayIdle = document.getElementById('sayIdle');
+  var sayCall = document.getElementById('sayCall');
+  var askEl = document.getElementById('ask');
+  var speechText = document.getElementById('speechText');
   var caret = document.getElementById('caret');
-  var state = document.getElementById('cardState');
-  var wave = document.getElementById('wave');
-  var announce = document.getElementById('announce');
-  var bars = wave.querySelectorAll('i');
+  var teacher = document.getElementById('teacher');
+  var recapWrap = document.getElementById('recapWrap');
+  var dial = document.getElementById('dial');
+  var dialLabel = document.getElementById('dialLabel');
+  var dock = document.getElementById('dock');
+  var heroStatus = document.getElementById('heroStatus');
+  var heroClock = document.getElementById('heroClock');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var hangBtn = document.getElementById('hangBtn');
+  var chips = document.getElementById('chips');
+  var saveBtn = document.getElementById('saveBtn');
+  var saveLabel = document.getElementById('saveLabel');
+  var live = document.getElementById('live');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var REPLY = spoken.textContent.trim();
   var ASK = '蚂蚁搬不动一粒米，它怎么办呀';
-  var typing = 0;
-  var frame = 0;
-  var playing = false;
+  var OPENING = '它不会自己硬搬，会喊伙伴来。十几只一起抬，一粒米就跟着走了。你觉得它们怎么喊的？';
+  var REPLIES = {
+    '没听懂': '那我从一张纸开始讲。一只蚂蚁，就像你的一根手指。十几只手指一起抬，一粒米就动了。',
+    '然后呢？': '抬到洞口，它们就松手。米掉在门口，洞里就有的吃了。',
+    '我懂了': '那你讲讲看，它们是怎么搬的？'
+  };
 
-  // 说的时候波形跟着动。
-  function animate() {
-    if (!playing) return;
-    bars.forEach(function (bar) {
-      bar.style.height = Math.round(5 + Math.random() * 13) + 'px';
-    });
-    frame = requestAnimationFrame(animate);
+  var state = 'idle';
+  var paused = false;
+  var seconds = 0;
+  var clockId = 0;
+  var typeId = 0;
+  var thinkId = 0;
+  var token = 0;
+  var curText = '';
+  var typed = 0;
+  var curDone = null;
+
+  function fmt(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function setStatus(text) { heroStatus.textContent = text; }
+  function setSpeaking(on, who) {
+    dock.classList.toggle('is-speaking', on);
+    stage.dataset.speaking = on ? (who || 'teacher') : '';
+  }
+  function refreshTriggers() {
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   }
 
-  function still() {
-    playing = false;
-    cancelAnimationFrame(frame);
-    bars.forEach(function (bar) { bar.style.height = '5px'; });
+  function clearSpeechTimers() {
+    if (typeId) { clearTimeout(typeId); typeId = 0; }
+    if (thinkId) { clearTimeout(thinkId); thinkId = 0; }
   }
-
-  function play() {
-    clearTimeout(typing);
-    stop();
-    spoken.textContent = '';
-    caret.style.display = '';
-    state.textContent = '老师正在说';
-    announce.textContent = '';
-    playing = true;
-    animate();
-
-    var i = 0;
-    function step() {
-      if (i >= REPLY.length) {
-        caret.style.display = 'none';
-        state.textContent = '说完了，等你开口';
-        still();
-        announce.textContent = '你说：' + ASK + ' 老师说：' + REPLY + ' 然后问：你觉得它们怎么喊的？';
+  function cancelSpeech() {
+    token += 1;
+    clearSpeechTimers();
+    curText = '';
+    typed = 0;
+    curDone = null;
+    caret.hidden = true;
+  }
+  function scheduleType(delay) {
+    var mine = token;
+    typeId = setTimeout(function () {
+      typeId = 0;
+      if (mine !== token || paused || state !== 'calling') return;
+      if (typed >= curText.length) {
+        caret.hidden = true;
+        var done = curDone;
+        curDone = null;
+        if (done) done();
         return;
       }
-      var ch = REPLY.charAt(i++);
-      spoken.textContent += ch;
-      var pause = '。！？'.indexOf(ch) >= 0 ? 260 : ('，；：、'.indexOf(ch) >= 0 ? 150 : 46);
-      typing = setTimeout(step, pause);
+      var ch = curText.charAt(typed++);
+      speechText.textContent += ch;
+      var wait = '。！？'.indexOf(ch) >= 0 ? 240 : ('，；：、'.indexOf(ch) >= 0 ? 140 : 42);
+      scheduleType(wait);
+    }, delay);
+  }
+  function beginSpeech(text, onDone) {
+    cancelSpeech();
+    curText = text;
+    curDone = onDone || null;
+    speechText.textContent = '';
+    if (reduce) {
+      speechText.textContent = text;
+      caret.hidden = true;
+      var done = curDone;
+      curDone = null;
+      if (done) done();
+      return;
     }
-    typing = setTimeout(step, 260);
+    caret.hidden = false;
+    scheduleType(160);
+  }
+  function teacherSay(text) {
+    setStatus('老师在说…');
+    setSpeaking(true, 'teacher');
+    live.textContent = '老师说：' + text;
+    beginSpeech(text, function () {
+      setSpeaking(false);
+      setStatus('我在听…');
+    });
+  }
+  function childSay(text, reply) {
+    if (state !== 'calling' || paused) return;
+    cancelSpeech();
+    setSpeaking(false);
+    askEl.textContent = text;
+    live.textContent = '你说：' + text;
+    setStatus('我在听你说…');
+    var mine = token;
+    thinkId = setTimeout(function () {
+      thinkId = 0;
+      if (mine !== token || state !== 'calling' || paused) return;
+      setStatus('老师在想…');
+      thinkId = setTimeout(function () {
+        thinkId = 0;
+        if (mine !== token || state !== 'calling' || paused) return;
+        teacherSay(reply);
+      }, reduce ? 100 : 560);
+    }, reduce ? 100 : 480);
   }
 
-  function stop() {
-    clearTimeout(typing);
-    still();
+  function startClock() {
+    if (clockId) { clearInterval(clockId); clockId = 0; }
+    seconds = 0;
+    heroClock.textContent = '0:00';
+    clockId = window.setInterval(function () {
+      if (state !== 'calling' || paused) return;
+      seconds += 1;
+      heroClock.textContent = fmt(seconds);
+    }, 1000);
+  }
+  function stopClock() {
+    if (clockId) { clearInterval(clockId); clockId = 0; }
   }
 
-  card.addEventListener('click', play);
-  card.addEventListener('keydown', function (event) {
-    if (event.key === ' ' || event.key === 'Enter') {
-      event.preventDefault();
-      play();
+  function startCall() {
+    cancelSpeech();
+    stopClock();
+    state = 'calling';
+    paused = false;
+    stage.dataset.state = 'calling';
+    document.body.classList.add('is-calling');
+    sayIdle.hidden = true;
+    sayCall.hidden = false;
+    recapWrap.hidden = true;
+    teacher.hidden = false;
+    say.hidden = false;
+    dial.hidden = true;
+    dock.hidden = false;
+    pauseBtn.setAttribute('aria-pressed', 'false');
+    pauseBtn.setAttribute('aria-label', '暂停');
+    askEl.textContent = ASK;
+    live.textContent = '你说：' + ASK;
+    startClock();
+    teacherSay(OPENING);
+    refreshTriggers();
+  }
+
+  function hangUp() {
+    if (state !== 'calling') return;
+    cancelSpeech();
+    stopClock();
+    setSpeaking(false);
+    state = 'recap';
+    paused = false;
+    stage.dataset.state = 'recap';
+    document.body.classList.remove('is-calling');
+    say.hidden = true;
+    teacher.hidden = true;
+    recapWrap.hidden = false;
+    dock.hidden = true;
+    dial.hidden = false;
+    dialLabel.textContent = '再聊会儿';
+    saveBtn.setAttribute('aria-pressed', 'false');
+    saveLabel.textContent = '收进小记';
+    live.textContent = '电话挂断了。刚才的小结：我们聊了蚂蚁、它们怎么搬东西。下次可以从蚂蚁怎么喊伙伴接着聊。';
+    refreshTriggers();
+  }
+
+  function togglePause() {
+    if (state !== 'calling') return;
+    paused = !paused;
+    pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    pauseBtn.setAttribute('aria-label', paused ? '继续' : '暂停');
+    if (paused) {
+      clearSpeechTimers();
+      setSpeaking(false);
+      setStatus('已暂停');
+      live.textContent = '已暂停';
+      return;
     }
+    if (curText && typed < curText.length) {
+      setSpeaking(true, 'teacher');
+      setStatus('老师在说…');
+      caret.hidden = false;
+      scheduleType(120);
+      return;
+    }
+    if (curDone) {
+      setSpeaking(true, 'teacher');
+      setStatus('老师在说…');
+      var done = curDone;
+      curDone = null;
+      done();
+      return;
+    }
+    setStatus('我在听…');
+  }
+
+  dial.addEventListener('click', function () {
+    if (state === 'calling') return;
+    startCall();
+  });
+  hangBtn.addEventListener('click', hangUp);
+  pauseBtn.addEventListener('click', togglePause);
+  Array.prototype.forEach.call(chips.querySelectorAll('.chip'), function (chip) {
+    chip.addEventListener('click', function () {
+      var text = chip.getAttribute('data-say');
+      childSay(text, REPLIES[text]);
+    });
+  });
+  saveBtn.addEventListener('click', function () {
+    if (saveBtn.getAttribute('aria-pressed') === 'true') return;
+    saveBtn.setAttribute('aria-pressed', 'true');
+    saveLabel.textContent = '已收进小记';
+    live.textContent = '已收进小记';
   });
 
-  // 一进来就让它自己说一遍，页面是活的。
-  setTimeout(play, 600);
+  /* 滚动动效 */
+  function initMotion() {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    var gsap = window.gsap;
+    gsap.registerPlugin(window.ScrollTrigger);
+
+    var mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', function () {
+      gsap.from('.manifesto-big .line > span', {
+        yPercent: 106, duration: 0.95, ease: 'power3.out', stagger: 0.1,
+        scrollTrigger: { trigger: '.manifesto', start: 'top 72%', once: true }
+      });
+      gsap.from('.manifesto-sub', {
+        y: 12, opacity: 0, duration: 0.7, ease: 'power2.out',
+        scrollTrigger: { trigger: '.manifesto-sub', start: 'top 86%', once: true }
+      });
+
+      gsap.from('.papers .recap', {
+        y: 34, opacity: 0, rotation: -2.4, duration: 0.85, ease: 'back.out(1.25)',
+        scrollTrigger: { trigger: '.papers', start: 'top 78%', once: true }
+      });
+      gsap.from('.week', {
+        y: 22, opacity: 0, duration: 0.7, ease: 'power3.out',
+        scrollTrigger: { trigger: '.papers', start: 'top 74%', once: true }
+      });
+
+      gsap.from('.get h2', {
+        y: 18, opacity: 0, duration: 0.7, ease: 'power3.out',
+        scrollTrigger: { trigger: '.get', start: 'top 78%', once: true }
+      });
+      gsap.from('.get-actions .pill', {
+        y: 14, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out',
+        scrollTrigger: { trigger: '.get', start: 'top 72%', once: true }
+      });
+    });
+
+    function buildCallPin(end) {
+      var beats = gsap.utils.toArray('#beats li');
+      var stageEl = document.getElementById('boardStage');
+      var dockEl = document.getElementById('boardDock');
+      var statusEl = document.getElementById('boardStatus');
+      var clockEl = document.getElementById('boardClock');
+      var miniEl = document.getElementById('teacherMini');
+      var isTeacher = beats.map(function (b) { return b.classList.contains('beat-a'); });
+      var step = 1.05;
+      var lead = 0.15;
+      var totalSec = 252;
+      var totalDur = (beats.length - 2) * step + lead + 0.7 + 0.5;
+
+      var beatGap = function () { return Math.max(9, Math.min(16, window.innerHeight * 0.015)); };
+      gsap.set(beats.slice(1), { opacity: 0, height: 0, marginTop: 0, y: 6 });
+
+      var callTl = gsap.timeline({
+        defaults: { ease: 'power2.out' },
+        scrollTrigger: {
+          trigger: stageEl,
+          start: 'top top',
+          end: end,
+          pin: true,
+          scrub: 0.6,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: function (self) {
+            var t = self.progress * totalDur;
+            var idx = t < lead ? 0 : Math.min(beats.length - 1, 1 + Math.floor((t - lead) / step));
+            clockEl.textContent = fmt(Math.round(Math.min(1, t / totalDur) * totalSec));
+            statusEl.textContent = isTeacher[idx] ? '老师在说…' : '我在听你说…';
+            dockEl.classList.toggle('is-speaking', isTeacher[idx]);
+            if (miniEl) miniEl.classList.toggle('is-speaking', isTeacher[idx]);
+          }
+        }
+      });
+      beats.slice(1).forEach(function (b, i) {
+        var at = i * step + lead;
+        callTl.to(b, { height: 'auto', marginTop: beatGap, duration: 0.45 }, at);
+        callTl.to(b, { opacity: 1, y: 0, duration: 0.25 }, at + 0.45);
+      });
+      callTl.to({}, { duration: 0.5 });
+    }
+
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 901px)', function () {
+      buildCallPin('+=1800');
+    });
+    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 900px)', function () {
+      buildCallPin('+=1200');
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMotion);
+  } else {
+    initMotion();
+  }
 })();
 </script>
 </body>
